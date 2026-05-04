@@ -1,0 +1,103 @@
+<header class="page-header">
+  <div class="title">
+    <div class="crumbs">
+      <a routerLink="/" class="crumb">Connections</a>
+      <span class="sep">/</span>
+      <span class="crumb current">{{ connection()?.name ?? '…' }}</span>
+    </div>
+    <h1>Workspaces</h1>
+    <p class="muted">Group collections into perspectives. Each workspace generates its own focused dashboard suite.</p>
+  </div>
+  @if (status() === 'browse') {
+    <button class="btn-primary" (click)="startCreate()">
+      <mat-icon>add</mat-icon>
+      <span>New workspace</span>
+    </button>
+  }
+</header>
+
+@if (loading()) {
+  <div class="skeleton-grid">
+    @for (i of [1,2,3]; track i) {
+      <div class="skeleton-card"></div>
+    }
+  </div>
+} @else if (status() === 'browse') {
+  @if (workspaces().length === 0) {
+    <div class="empty">
+      <mat-icon class="empty-icon">workspaces</mat-icon>
+      <h2>No workspaces yet</h2>
+      <p>Create your first workspace by picking the collections that belong together — say, “Billing” or “Engagement.”</p>
+      <button class="btn-primary" (click)="startCreate()">
+        <mat-icon>add</mat-icon>
+        <span>Create workspace</span>
+      </button>
+    </div>
+  } @else {
+    <div class="grid">
+      @for (ws of workspaces(); track ws.id) {
+        <button class="ws-card" (click)="openWorkspace(ws)">
+          <div class="card-top">
+            <span class="ws-icon" aria-hidden="true">⌘</span>
+            <span class="coll-count">{{ ws.collections.length }} collections</span>
+          </div>
+          <div class="card-body">
+            <div class="ws-name">{{ ws.name }}</div>
+            @if (ws.description) {
+              <div class="ws-desc">{{ ws.description }}</div>
+            }
+          </div>
+          <div class="card-foot">
+            <span>Open</span>
+            <mat-icon>arrow_forward</mat-icon>
+          </div>
+        </button>
+      }
+    </div>
+  }
+}
+
+@if (status() === 'create' || status() === 'creating') {
+  <section class="create-form">
+    <div class="form-row">
+      <label>
+        <span>Name</span>
+        <input type="text" [ngModel]="newName()" (ngModelChange)="newName.set($event)" placeholder="Engagement / Billing / Content Ops" />
+      </label>
+      <label>
+        <span>Description (optional)</span>
+        <input type="text" [ngModel]="newDescription()" (ngModelChange)="newDescription.set($event)" placeholder="What story this workspace tells…" />
+      </label>
+    </div>
+
+    <div class="picker">
+      <div class="picker-head">
+        <h3>Pick collections</h3>
+        <span class="pick-count">{{ selectedCount() }} selected</span>
+      </div>
+      <ul class="pick-list">
+        @for (p of picks(); track p.name) {
+          <li class="pick-item" [class.on]="p.selected" (click)="togglePick(p.name)">
+            <mat-icon class="check">{{ p.selected ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+            <div class="pick-meta">
+              <span class="pick-name">{{ p.name }}</span>
+              <span class="pick-role">{{ p.role }}</span>
+              @if (p.description) { <span class="pick-desc">{{ p.description }}</span> }
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="auth-err">{{ errorMessage() }}</div>
+    }
+
+    <div class="form-actions">
+      <button class="btn-secondary" (click)="cancelCreate()" [disabled]="status() === 'creating'">Cancel</button>
+      <button class="btn-primary" (click)="submitCreate()" [disabled]="status() === 'creating' || !newName().trim() || selectedCount() === 0">
+        @if (status() === 'creating') { Creating… } @else { Create workspace }
+      </button>
+    </div>
+  </section>
+}

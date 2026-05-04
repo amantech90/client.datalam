@@ -1,0 +1,40 @@
+<div class="palette">
+  <div class="input-row">
+    <mat-icon>search</mat-icon>
+    <input
+      type="text"
+      [ngModel]="query()"
+      (ngModelChange)="onInput($event)"
+      placeholder="Search connections, dashboards, or ask a question…"
+      autofocus />
+    <kbd>esc</kbd>
+  </div>
+
+  <div class="results">
+    @for (g of grouped(); track g.group) {
+      <div class="group">
+        <div class="group-label">{{ g.group }}</div>
+        @for (item of g.items; track item.id) {
+          <button
+            class="item"
+            [class.active]="isActive(item)"
+            (mouseenter)="activeIndex.set(flatIndex(item))"
+            (click)="selectIndex(flatIndex(item))">
+            <mat-icon>{{ item.icon }}</mat-icon>
+            <span class="label">{{ item.label }}</span>
+            @if (item.hint) { <span class="hint">{{ item.hint }}</span> }
+          </button>
+        }
+      </div>
+    }
+    @if (items().length === 0) {
+      <div class="empty">No results.</div>
+    }
+  </div>
+
+  <div class="footer">
+    <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+    <span><kbd>↵</kbd> select</span>
+    <span><kbd>esc</kbd> close</span>
+  </div>
+</div>

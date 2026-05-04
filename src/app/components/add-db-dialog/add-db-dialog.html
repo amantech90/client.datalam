@@ -1,0 +1,36 @@
+<h2 mat-dialog-title>Connect a database</h2>
+
+<mat-dialog-content class="form">
+  <mat-form-field appearance="outline">
+    <mat-label>Name</mat-label>
+    <input matInput [ngModel]="name()" (ngModelChange)="name.set($event)" placeholder="Production Mongo" autofocus />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Driver</mat-label>
+    <mat-select [ngModel]="driver()" (ngModelChange)="driver.set($event)">
+      <mat-option value="mongodb">MongoDB</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Connection string</mat-label>
+    <input matInput [ngModel]="uri()" (ngModelChange)="uri.set($event)" placeholder="mongodb://user:pass@host:27017/db" />
+    <mat-hint>Read-only credentials recommended. The URI never leaves Datalam.</mat-hint>
+  </mat-form-field>
+
+  @if (error()) {
+    <div class="error">{{ error() }}</div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()" [disabled]="submitting()">Cancel</button>
+  <button mat-flat-button color="primary" (click)="submit()" [disabled]="submitting() || !name() || !uri()">
+    @if (submitting()) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      Connect
+    }
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,25 @@
+<div class="nl-bar" [class.focused]="focused()" [class.busy]="submitting()">
+  <mat-icon class="lead">auto_awesome</mat-icon>
+  <input
+    type="text"
+    [ngModel]="value()"
+    (ngModelChange)="value.set($event)"
+    (focus)="focused.set(true)"
+    (blur)="focused.set(false)"
+    (keydown.enter)="submit()"
+    [disabled]="submitting()"
+    placeholder="Add a chart from a question — e.g. “users by churn risk this month”" />
+  <button class="send" [disabled]="!value().trim() || submitting()" (click)="submit()" aria-label="Send">
+    @if (submitting()) {
+      <span class="spinner-mini"></span>
+    } @else {
+      <mat-icon>arrow_upward</mat-icon>
+    }
+  </button>
+</div>
+@if (error()) {
+  <div class="nl-message err">{{ error() }}</div>
+}
+@if (hint()) {
+  <div class="nl-message hint">{{ hint() }}</div>
+}

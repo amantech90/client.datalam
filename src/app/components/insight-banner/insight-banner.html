@@ -1,0 +1,16 @@
+<div class="banner" [class.low]="insight.confidence === 'low'">
+  <mat-icon class="icon">auto_awesome</mat-icon>
+  <div class="content">
+    <p class="headline">{{ insight.headline }}</p>
+    @if (insight.bullets.length) {
+      <ul>
+        @for (b of insight.bullets; track b.metric_ref + b.text) {
+          <li>
+            {{ b.text }}
+            @if (b.delta) { <span class="delta">{{ b.delta }}</span> }
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</div>

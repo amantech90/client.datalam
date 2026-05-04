@@ -1,0 +1,205 @@
+<div class="page-header">
+  <button class="icon-btn" (click)="back()" aria-label="Back">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <div class="title">
+    <div class="crumbs">
+      <a routerLink="/" class="crumb">Connections</a>
+      <span class="sep">/</span>
+      <span class="crumb current">{{ connection()?.name ?? '…' }}</span>
+    </div>
+    <h1>{{ resolved()?.recipe?.dashboard?.title ?? connection()?.name ?? 'Dashboard' }}</h1>
+    @if (resolved(); as r) {
+      <p class="muted">
+        {{ r.recipe.generatedFor.detectedDomain }} · {{ sectionViews().length }} sections
+        @if (lastUpdated(); as t) {
+          · updated {{ formatAgo(t) }}
+        }
+      </p>
+    }
+  </div>
+  <span class="spacer"></span>
+  @if ((status() === 'ready' || status() === 'refreshing') && availableDashboards().length > 1) {
+    <button class="btn-secondary" [matMenuTriggerFor]="dashSwitchMenu" aria-label="Switch dashboard">
+      <mat-icon>dashboard</mat-icon>
+      <span>{{ availableDashboards().length }} dashboards</span>
+    </button>
+    <mat-menu #dashSwitchMenu="matMenu">
+      @for (d of availableDashboards(); track d.id) {
+        <button mat-menu-item (click)="switchDashboard(d.id)" [disabled]="d.id === dashboard()?.id">
+          <mat-icon>{{ d.id === dashboard()?.id ? 'check' : 'dashboard' }}</mat-icon>
+          <span>{{ d.recipe.dashboard.title }}</span>
+        </button>
+      }
+      <hr style="border:0;border-top:1px solid var(--dl-border);margin:4px 0;">
+      <button mat-menu-item (click)="newDashboard()">
+        <mat-icon>add</mat-icon><span>New dashboard</span>
+      </button>
+    </mat-menu>
+  }
+  @if (status() === 'ready' || status() === 'refreshing') {
+    <button class="icon-btn" (click)="refresh()" aria-label="Refresh">
+      @if (status() === 'refreshing') {
+        <span class="spinner"></span>
+      } @else {
+        <mat-icon>refresh</mat-icon>
+      }
+    </button>
+    <button class="btn-secondary" (click)="regenerate()">
+      <mat-icon>auto_awesome</mat-icon>
+      <span>Regenerate</span>
+    </button>
+  }
+</div>
+
+@if (status() === 'introspecting' || status() === 'annotating' || status() === 'generating' || status() === 'resolving') {
+  <div class="pipeline">
+    <div class="pipeline-header">
+      <h3>Building your dashboard</h3>
+      <p>{{ statusText() || 'Working…' }}</p>
+    </div>
+    <ol class="steps">
+      <li class="step" [class.done]="stepIndex() > 0" [class.active]="status() === 'introspecting'">
+        <span class="dot"></span>
+        <div>
+          <div class="step-title">Introspect schema</div>
+          <div class="step-desc">Reading collections and field shapes</div>
+        </div>
+      </li>
+      <li class="step" [class.done]="stepIndex() > 1" [class.active]="status() === 'annotating'">
+        <span class="dot"></span>
+        <div>
+          <div class="step-title">Annotate</div>
+          <div class="step-desc">Inferring entities, roles, relationships</div>
+        </div>
+      </li>
+      <li class="step" [class.done]="stepIndex() > 2" [class.active]="status() === 'generating'">
+        <span class="dot"></span>
+        <div>
+          <div class="step-title">Compose dashboard</div>
+          <div class="step-desc">Picking metrics, charts, and a story</div>
+        </div>
+      </li>
+      <li class="step" [class.done]="stepIndex() > 3" [class.active]="status() === 'resolving'">
+        <span class="dot"></span>
+        <div>
+          <div class="step-title">Run queries</div>
+          <div class="step-desc">Executing against your database</div>
+        </div>
+      </li>
+    </ol>
+  </div>
+}
+
+@if (status() === 'error') {
+  <div class="error-card">
+    <mat-icon>error_outline</mat-icon>
+    <div>
+      <h3>Something went wrong</h3>
+      <p>{{ errorMessage() }}</p>
+    </div>
+    <button class="btn-secondary" (click)="generateAndResolve()">Retry</button>
+  </div>
+}
+
+@if (status() === 'ready' || status() === 'refreshing') {
+  <app-filter-bar
+    [filters]="filters()"
+    [timeRangeField]="defaultTimeField()"
+    (overridesChange)="onOverridesChange($event)">
+  </app-filter-bar>
+
+  @if (resolved()?.errors?.length) {
+    <div class="warn-card">
+      <mat-icon>warning_amber</mat-icon>
+      <div>
+        <strong>{{ resolved()!.errors.length }} item(s) had issues</strong>
+        <ul>
+          @for (e of resolved()!.errors; track e.id + e.phase) {
+            <li><code>{{ e.id }}</code> · {{ e.phase }}: {{ e.message }}</li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+
+  @for (sv of sectionViews(); track sv.section.id) {
+    <section class="story-section">
+      <header class="section-header">
+        <h2>{{ sv.section.title }}</h2>
+        @if (sv.section.question) {
+          <p class="question">{{ sv.section.question }}</p>
+        }
+        @if (sv.section.narrative) {
+          <p class="narrative">{{ sv.section.narrative }}</p>
+        }
+      </header>
+
+      @if (sv.insight) {
+        <app-insight-banner [insight]="sv.insight"></app-insight-banner>
+      }
+
+      <div class="grid">
+        @for (v of sv.charts; track v.chart.id) {
+          @if (v.chart.type === 'kpi') {
+            <div class="cell kpi-cell">
+              <app-kpi-card
+                [title]="v.chart.title"
+                [description]="v.chart.description"
+                [value]="v.kpiValue"
+                [delta]="v.delta"
+                [trendRows]="v.trendRows"
+                [trendField]="v.trendField">
+              </app-kpi-card>
+            </div>
+          } @else {
+            <div class="cell chart-cell chart-card">
+              <header class="chart-head">
+                <div>
+                  <div class="chart-title">{{ v.chart.title }}</div>
+                  @if (v.chart.description) {
+                    <div class="chart-desc">{{ v.chart.description }}</div>
+                  }
+                </div>
+                <button class="icon-btn-sm" aria-label="Chart options" [matMenuTriggerFor]="chartMenu">
+                  <mat-icon>more_horiz</mat-icon>
+                </button>
+                <mat-menu #chartMenu="matMenu">
+                  <button mat-menu-item (click)="changeChartType(v.chart.id, 'line')" [disabled]="v.chart.type === 'line'">
+                    <mat-icon>show_chart</mat-icon><span>View as line</span>
+                  </button>
+                  <button mat-menu-item (click)="changeChartType(v.chart.id, 'bar')" [disabled]="v.chart.type === 'bar'">
+                    <mat-icon>bar_chart</mat-icon><span>View as bar</span>
+                  </button>
+                  <button mat-menu-item (click)="changeChartType(v.chart.id, 'table')" [disabled]="v.chart.type === 'table'">
+                    <mat-icon>table_view</mat-icon><span>View as table</span>
+                  </button>
+                  <button mat-menu-item (click)="downloadCsv(v)">
+                    <mat-icon>download</mat-icon><span>Download CSV</span>
+                  </button>
+                  <button mat-menu-item (click)="downloadPng(v)">
+                    <mat-icon>image</mat-icon><span>Download PNG</span>
+                  </button>
+                  <button mat-menu-item (click)="hideChart(v.chart.id)">
+                    <mat-icon>visibility_off</mat-icon><span>Hide chart</span>
+                  </button>
+                </mat-menu>
+              </header>
+              <div class="chart-body">
+                <app-chart-renderer
+                  [chart]="v.chart"
+                  [rows]="v.rows"
+                  [anomalies]="v.anomalies"
+                  [priorRows]="v.priorRows">
+                </app-chart-renderer>
+              </div>
+              @if (lastUpdated(); as t) {
+                <footer class="chart-foot">updated {{ formatAgo(t) }}</footer>
+              }
+            </div>
+          }
+        }
+      </div>
+    </section>
+  }
+}

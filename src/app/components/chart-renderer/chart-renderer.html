@@ -1,0 +1,56 @@
+@if (state() === 'loading') {
+  <div class="skeleton">
+    <div class="bar b1"></div>
+    <div class="bar b2"></div>
+    <div class="bar b3"></div>
+    <div class="bar b4"></div>
+  </div>
+}
+@if (state() === 'empty') {
+  <div class="empty">
+    <span>No data for this range</span>
+  </div>
+}
+@if (state() === 'error') {
+  <div class="error">Couldn't render this chart.</div>
+}
+@if (state() === 'table') {
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          @for (c of tableColumns(); track c.key) {
+            <th
+              [class.num]="c.kind === 'number'"
+              [class.sorted]="tableSort()?.key === c.key"
+              (click)="sortBy(c)">
+              <span class="th-label">{{ c.label }}</span>
+              @if (tableSort()?.key === c.key) {
+                <span class="th-arrow">{{ tableSort()!.dir === 'asc' ? '↑' : '↓' }}</span>
+              }
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of tableRows(); track $index) {
+          <tr>
+            @for (c of tableColumns(); track c.key) {
+              <td [class.num]="c.kind === 'number'">
+                @if (c.kind === 'enum') {
+                  <span class="chip">{{ formatCell(r[c.key], c.kind) }}</span>
+                } @else {
+                  {{ formatCell(r[c.key], c.kind) }}
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (rows.length > tableRows().length) {
+      <div class="table-foot">Showing {{ tableRows().length }} of {{ rows.length }} rows</div>
+    }
+  </div>
+}
+<div #host class="chart-host" [class.hidden]="state() !== 'ready'"></div>

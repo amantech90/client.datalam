@@ -1,0 +1,28 @@
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="brand-mark">D</div>
+    <h1>Sign in to Datalam</h1>
+    <p class="muted">Welcome back.</p>
+
+    <form (submit)="$event.preventDefault(); submit()">
+      <label>
+        <span>Email</span>
+        <input type="email" [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" autocomplete="email" required />
+      </label>
+      <label>
+        <span>Password</span>
+        <input type="password" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" autocomplete="current-password" required />
+      </label>
+
+      @if (error()) {
+        <div class="auth-err">{{ error() }}</div>
+      }
+
+      <button type="submit" class="btn-primary" [disabled]="submitting() || !email() || !password()">
+        @if (submitting()) { Signing in… } @else { Sign in }
+      </button>
+    </form>
+
+    <p class="alt">Don't have an account? <a routerLink="/signup">Create one</a></p>
+  </div>
+</div>

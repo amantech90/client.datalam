@@ -1,1 +1,171 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+/* ─────────────────────────────────────────────────────────────
+   Datalam design tokens — Linear/Vercel-style minimal, dark-first
+   ───────────────────────────────────────────────────────────── */
+:root {
+  /* Surfaces — pure white + indigo-tinted depth (no grey) */
+  --dl-bg:           #ffffff;
+  --dl-bg-panel:     #fbfbfd;   /* indigo-washed off-white */
+  --dl-bg-card:      #ffffff;
+  --dl-bg-elev:      #ffffff;
+  --dl-bg-hover:     rgba(94, 106, 210, 0.06);
+  --dl-bg-active:    rgba(94, 106, 210, 0.10);
+
+  /* Borders — indigo-tinted hairlines */
+  --dl-border:       rgba(36, 42, 84, 0.10);
+  --dl-border-strong:rgba(36, 42, 84, 0.18);
+
+  /* Foreground — near-black with indigo undertone, no grey */
+  --dl-fg:           #0d0e1a;
+  --dl-fg-muted:     #4b4f73;   /* indigo-tinted muted */
+  --dl-fg-subtle:    #7a7fa3;   /* indigo-tinted subtle */
+
+  /* Brand + semantic */
+  --dl-accent:       #5e6ad2;
+  --dl-accent-hover: #6e7ae0;
+  --dl-accent-fg:    #ffffff;
+  --dl-success:      #0cce6b;
+  --dl-warn:         #f5a623;
+  --dl-error:        #e5484d;
+
+  /* Tinted containers (for status pills, banners) */
+  --dl-accent-tint:  rgba(94, 106, 210, 0.10);
+  --dl-success-tint: rgba(12, 206, 107, 0.10);
+  --dl-warn-tint:    rgba(245, 166, 35, 0.12);
+  --dl-error-tint:   rgba(229, 72, 77, 0.10);
+
+  /* Typography */
+  --dl-font:        'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --dl-font-mono:   'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --dl-fs-11: 11px;
+  --dl-fs-12: 12px;
+  --dl-fs-13: 13px;
+  --dl-fs-14: 14px;
+  --dl-fs-16: 16px;
+  --dl-fs-20: 20px;
+  --dl-fs-24: 24px;
+  --dl-fs-32: 32px;
+
+  /* Radii */
+  --dl-r-xs: 3px;
+  --dl-r-sm: 4px;
+  --dl-r-md: 6px;
+  --dl-r-lg: 8px;
+  --dl-r-pill: 999px;
+
+  /* Spacing scale (4px base) */
+  --dl-s-1: 4px;
+  --dl-s-2: 8px;
+  --dl-s-3: 12px;
+  --dl-s-4: 16px;
+  --dl-s-5: 20px;
+  --dl-s-6: 24px;
+  --dl-s-8: 32px;
+  --dl-s-10: 40px;
+
+  /* Shadows (used sparingly — overlays only) */
+  --dl-shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--dl-border);
+
+  /* Motion */
+  --dl-dur-fast: 150ms;
+  --dl-dur-med:  220ms;
+  --dl-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dl-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Material 21 theme — keep MD3 system tokens, but remap them onto our palette */
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (
+      primary: mat.$violet-palette,
+      theme-type: light,
+    ),
+    typography: 'Inter',
+    density: -1,
+  ));
+
+  /* Override Material's system tokens with ours so all mat-* components inherit */
+  --mat-sys-surface:                 var(--dl-bg);
+  --mat-sys-surface-container-lowest:var(--dl-bg);
+  --mat-sys-surface-container-low:   var(--dl-bg-panel);
+  --mat-sys-surface-container:       var(--dl-bg-card);
+  --mat-sys-surface-container-high:  var(--dl-bg-elev);
+  --mat-sys-surface-container-highest:var(--dl-bg-elev);
+  --mat-sys-on-surface:              var(--dl-fg);
+  --mat-sys-on-surface-variant:      var(--dl-fg-muted);
+  --mat-sys-outline:                 var(--dl-border-strong);
+  --mat-sys-outline-variant:         var(--dl-border);
+  --mat-sys-primary:                 var(--dl-accent);
+  --mat-sys-on-primary:              var(--dl-accent-fg);
+  --mat-sys-primary-container:       var(--dl-accent-tint);
+  --mat-sys-on-primary-container:    var(--dl-fg);
+  --mat-sys-error:                   var(--dl-error);
+  --mat-sys-error-container:         var(--dl-error-tint);
+  --mat-sys-on-error-container:      var(--dl-fg);
+  --mat-sys-tertiary-container:      var(--dl-warn-tint);
+  --mat-sys-on-tertiary-container:   var(--dl-fg);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--dl-font);
+  font-size: var(--dl-fs-13);
+  line-height: 1.5;
+  background: var(--dl-bg);
+  color: var(--dl-fg);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+}
+
+a { color: inherit; text-decoration: none; }
+
+h1, h2, h3, h4 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+code, pre, kbd { font-family: var(--dl-font-mono); }
+
+::selection { background: var(--dl-accent-tint); color: var(--dl-fg); }
+
+/* Scrollbar — thin and inconspicuous */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--dl-border-strong) transparent;
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb {
+  background: var(--dl-border-strong);
+  border-radius: var(--dl-r-pill);
+}
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Tabular numbers for any data display */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* ─── MatDialog overrides for our palette ─── */
+.dl-palette-backdrop { backdrop-filter: blur(4px); background: rgba(13, 14, 26, 0.32); }
+.cdk-overlay-pane.dl-palette-panel {
+  .mat-mdc-dialog-surface, .mdc-dialog__surface {
+    background: var(--dl-bg) !important;
+    border: 1px solid var(--dl-border);
+    border-radius: var(--dl-r-lg) !important;
+    box-shadow: var(--dl-shadow-overlay) !important;
+    padding: 0 !important;
+    overflow: hidden;
+  }
+}
+
+/* Generic mat-dialog refinement (used by add-db-dialog) */
+.mat-mdc-dialog-surface, .mdc-dialog__surface {
+  border-radius: var(--dl-r-lg) !important;
+  border: 1px solid var(--dl-border);
+}

@@ -1,0 +1,22 @@
+<div class="kpi">
+  <div class="label">{{ title }}</div>
+  <div class="value-row">
+    <div class="value tabular-nums">{{ displayValue() }}</div>
+    @if (deltaDisplay(); as d) {
+      <span class="delta" [class.up]="d.sign > 0" [class.down]="d.sign < 0">
+        @if (d.sign > 0) { <mat-icon>arrow_upward</mat-icon> }
+        @else if (d.sign < 0) { <mat-icon>arrow_downward</mat-icon> }
+        <span class="tabular-nums">{{ d.text }}</span>
+      </span>
+    }
+  </div>
+  @if (delta?.comparisonLabel) {
+    <div class="compare">{{ delta!.comparisonLabel }}</div>
+  }
+  @if (trendRows && trendField) {
+    <div #spark class="spark"></div>
+  }
+  @if (description) {
+    <div class="desc">{{ description }}</div>
+  }
+</div>

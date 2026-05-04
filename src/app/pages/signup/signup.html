@@ -1,0 +1,32 @@
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="brand-mark">D</div>
+    <h1>Create your Datalam account</h1>
+    <p class="muted">90 seconds to your first dashboard.</p>
+
+    <form (submit)="$event.preventDefault(); submit()">
+      <label>
+        <span>Name</span>
+        <input type="text" [ngModel]="name()" (ngModelChange)="name.set($event)" name="name" autocomplete="name" required />
+      </label>
+      <label>
+        <span>Email</span>
+        <input type="email" [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" autocomplete="email" required />
+      </label>
+      <label>
+        <span>Password</span>
+        <input type="password" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" autocomplete="new-password" minlength="8" required />
+      </label>
+
+      @if (error()) {
+        <div class="auth-err">{{ error() }}</div>
+      }
+
+      <button type="submit" class="btn-primary" [disabled]="submitting() || !name() || !email() || !password()">
+        @if (submitting()) { Creating account… } @else { Create account }
+      </button>
+    </form>
+
+    <p class="alt">Already have an account? <a routerLink="/login">Sign in</a></p>
+  </div>
+</div>

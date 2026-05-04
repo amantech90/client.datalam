@@ -1,0 +1,77 @@
+<div class="filter-bar">
+  <!-- Time range -->
+  <button mat-stroked-button [matMenuTriggerFor]="rangeMenu">
+    <mat-icon>date_range</mat-icon>
+    {{ rangeLabel() }}
+    <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+  </button>
+  <mat-menu #rangeMenu="matMenu">
+    @for (p of presets; track p.label) {
+      <button mat-menu-item (click)="selectPreset(p)">{{ p.label }}</button>
+    }
+    <hr class="menu-divider" />
+    <div class="custom-range" (click)="$event.stopPropagation()">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Custom range</mat-label>
+        <mat-date-range-input [rangePicker]="picker">
+          <input matStartDate [ngModel]="rangeFrom()" (ngModelChange)="rangeFrom.set($event); customRangeChanged()" placeholder="Start" />
+          <input matEndDate [ngModel]="rangeTo()" (ngModelChange)="rangeTo.set($event); customRangeChanged()" placeholder="End" />
+        </mat-date-range-input>
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-date-range-picker #picker></mat-date-range-picker>
+      </mat-form-field>
+    </div>
+  </mat-menu>
+
+  <!-- Granularity -->
+  <div class="seg">
+    <button mat-button [class.on]="granularity()==='day'" (click)="setGranularity('day')">Day</button>
+    <button mat-button [class.on]="granularity()==='week'" (click)="setGranularity('week')">Week</button>
+    <button mat-button [class.on]="granularity()==='month'" (click)="setGranularity('month')">Month</button>
+  </div>
+
+  <!-- Global enum & flag filters -->
+  @for (f of globalFilters(); track f.id) {
+    @if (f.type === 'enum') {
+      <button mat-stroked-button [matMenuTriggerFor]="enumMenu" [class.active]="(enumState()[f.id]?.length ?? 0) > 0">
+        <mat-icon>filter_list</mat-icon>
+        {{ f.label }}
+        @if (enumState()[f.id]?.length) {
+          <span class="count">{{ enumState()[f.id]!.length }}</span>
+        }
+      </button>
+      <mat-menu #enumMenu="matMenu">
+        @for (v of f.values ?? []; track v) {
+          <button mat-menu-item (click)="$event.stopPropagation(); toggleEnum(f, v)">
+            <mat-icon>{{ enumSelected(f, v) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+            <span>{{ v }}</span>
+          </button>
+        }
+      </mat-menu>
+    } @else if (f.type === 'flag') {
+      <button mat-stroked-button [matMenuTriggerFor]="flagMenu">
+        <mat-icon>{{ flagValue(f) === 'on' ? 'toggle_on' : flagValue(f) === 'off' ? 'toggle_off' : 'tune' }}</mat-icon>
+        {{ f.label }}: {{ flagValue(f) }}
+      </button>
+      <mat-menu #flagMenu="matMenu">
+        <button mat-menu-item (click)="setFlag(f, undefined)">Either</button>
+        <button mat-menu-item (click)="setFlag(f, true)">Only true</button>
+        <button mat-menu-item (click)="setFlag(f, false)">Only false</button>
+      </mat-menu>
+    }
+  }
+
+  <button mat-stroked-button (click)="toggleCompare()" [class.active]="compareEnabled()">
+    <mat-icon>{{ compareEnabled() ? 'compare_arrows' : 'sync_alt' }}</mat-icon>
+    Compare
+  </button>
+
+  <span class="spacer"></span>
+
+  @if (hasActiveFilters()) {
+    <button mat-button color="warn" (click)="reset()">
+      <mat-icon>clear_all</mat-icon>
+      Clear
+    </button>
+  }
+</div>

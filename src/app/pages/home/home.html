@@ -1,0 +1,47 @@
+<header class="page-header">
+  <div>
+    <h1>Connections</h1>
+    <p class="muted">Connect a database to introspect, annotate, and auto-generate a dashboard.</p>
+  </div>
+  <button class="btn-primary" (click)="openAddDialog()">
+    <mat-icon>add</mat-icon>
+    <span>Add database</span>
+  </button>
+</header>
+
+@if (loading()) {
+  <div class="skeleton-grid">
+    @for (i of [1,2,3]; track i) {
+      <div class="skeleton-card"></div>
+    }
+  </div>
+} @else if (connections().length === 0) {
+  <div class="empty">
+    <mat-icon class="empty-icon">storage</mat-icon>
+    <h2>No databases yet</h2>
+    <p>Connect your first Mongo instance to get a dashboard in under 90 seconds.</p>
+    <button class="btn-primary" (click)="openAddDialog()">
+      <mat-icon>add</mat-icon>
+      <span>Add database</span>
+    </button>
+  </div>
+} @else {
+  <div class="grid">
+    @for (c of connections(); track c.id) {
+      <button class="conn-card" (click)="openConnection(c)">
+        <div class="card-top">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="driver-chip">{{ c.driver }}</span>
+        </div>
+        <div class="card-body">
+          <div class="conn-name">{{ c.name }}</div>
+          <div class="conn-meta">connected {{ c.createdAt | date:'mediumDate' }}</div>
+        </div>
+        <div class="card-foot">
+          <span>Open dashboard</span>
+          <mat-icon>arrow_forward</mat-icon>
+        </div>
+      </button>
+    }
+  </div>
+}

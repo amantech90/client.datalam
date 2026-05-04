@@ -1,0 +1,95 @@
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--dl-s-2);
+  flex-wrap: wrap;
+  padding: var(--dl-s-2) var(--dl-s-3);
+  background: var(--dl-bg-panel);
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-r-lg);
+  margin-bottom: var(--dl-s-6);
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-r-md);
+  overflow: hidden;
+  height: 28px;
+  background: var(--dl-bg);
+
+  button {
+    border-radius: 0 !important;
+    padding: 0 var(--dl-s-3);
+    min-width: auto;
+    height: 28px !important;
+    line-height: 28px !important;
+    font-size: var(--dl-fs-12);
+    font-weight: 500;
+    color: var(--dl-fg-muted);
+    &.on {
+      background: var(--dl-accent);
+      color: var(--dl-accent-fg) !important;
+    }
+  }
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: var(--dl-s-1);
+  background: var(--dl-accent);
+  color: var(--dl-accent-fg);
+  padding: 0 6px;
+  border-radius: var(--dl-r-pill);
+  font-size: var(--dl-fs-11);
+  height: 16px;
+  min-width: 16px;
+  font-weight: 500;
+}
+
+.spacer { flex: 1; }
+
+.active { border-color: var(--dl-accent) !important; color: var(--dl-accent) !important; }
+
+.custom-range {
+  padding: var(--dl-s-2) var(--dl-s-4);
+  min-width: 280px;
+}
+
+.menu-divider {
+  border: 0;
+  border-top: 1px solid var(--dl-border);
+  margin: var(--dl-s-1) 0;
+}
+
+/* Tighten Material buttons inside the filter bar */
+:host ::ng-deep .mat-mdc-button,
+:host ::ng-deep .mat-mdc-outlined-button {
+  height: 28px !important;
+  font-size: var(--dl-fs-12) !important;
+  font-weight: 500 !important;
+  padding: 0 var(--dl-s-3) !important;
+  min-width: auto !important;
+  border-radius: var(--dl-r-md) !important;
+  letter-spacing: 0 !important;
+}
+:host ::ng-deep .mat-mdc-outlined-button {
+  border-color: var(--dl-border) !important;
+  background: var(--dl-bg) !important;
+  color: var(--dl-fg) !important;
+  &:hover { border-color: var(--dl-border-strong) !important; }
+}
+:host ::ng-deep .mat-icon {
+  font-size: 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+}
